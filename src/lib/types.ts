@@ -30,4 +30,5 @@ export type Post = {
   comments: number;
   timestamp: string;
   isLiked: boolean;
+  'data-ai-hint'?: string;
 };
