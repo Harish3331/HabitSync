@@ -3,13 +3,16 @@
 import * as React from 'react';
 import { Check, TrendingUp, HeartPulse, Bike, BookOpen, Briefcase, Bell, Camera } from 'lucide-react';
 
-import type { Habit, HabitCompletion } from '@/lib/types';
+import type { HabitWithId, HabitCompletion } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { AddProofDialog } from './add-proof-dialog';
+import { useHabits } from '@/context/habit-provider';
+import { useToast } from '@/hooks/use-toast';
+
 
 interface HabitItemProps {
-  habit: Habit & { completionStatus: HabitCompletion | undefined };
+  habit: HabitWithId & { completionStatus: HabitCompletion | undefined };
 }
 
 const categoryIcons = {
@@ -21,8 +24,23 @@ const categoryIcons = {
 
 export function HabitItem({ habit }: HabitItemProps) {
   const [isProofDialogOpen, setProofDialogOpen] = React.useState(false);
+  const { toggleHabitCompletion } = useHabits();
+  const { toast } = useToast();
   const isCompleted = habit.completionStatus?.completed || false;
   const Icon = categoryIcons[habit.category];
+
+  const handleToggle = async () => {
+    if (isCompleted) {
+      toast({
+        variant: "default",
+        title: "Already Completed!",
+        description: `You have already completed this habit today.`,
+      });
+      return;
+    }
+    setProofDialogOpen(true);
+  };
+
 
   return (
     <>
@@ -41,7 +59,7 @@ export function HabitItem({ habit }: HabitItemProps) {
               ? 'bg-primary text-primary-foreground border-primary hover:bg-primary/90'
               : 'bg-background hover:bg-muted'
           )}
-          onClick={() => !isCompleted && setProofDialogOpen(true)}
+          onClick={handleToggle}
           aria-label={isCompleted ? 'Habit completed' : 'Complete habit'}
         >
           <Icon className={cn("h-6 w-6 text-muted-foreground transition-opacity", isCompleted ? 'opacity-0' : 'opacity-100')} />

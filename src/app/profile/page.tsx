@@ -1,28 +1,44 @@
 'use client';
 
+import * as React from 'react';
 import Image from 'next/image';
 import { AppLayout } from '@/components/layout/app-layout';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { mockUsers, mockPosts } from '@/lib/mock-data';
-import { CheckBadgeIcon } from '@heroicons/react/24/solid';
-import { ShieldCheck } from 'lucide-react';
+import { mockPosts } from '@/lib/mock-data';
+import { ShieldCheck, LogOut } from 'lucide-react';
+import withAuth from '@/components/auth/with-auth';
+import { useAuth } from '@/hooks/use-auth';
 
-const currentUser = mockUsers['user1'];
+function ProfilePage() {
+  const { user, signOut } = useAuth();
+  
+  if (!user) {
+    return null; // or a loading spinner
+  }
 
-export default function ProfilePage() {
+  const currentUser = {
+    ...user,
+    // Mock data for now, will be replaced with Firestore data
+    username: user.email?.split('@')[0] || 'user', 
+    bio: 'Building better habits, one day at a time. 🌱',
+    followers: 1250,
+    following: 300,
+    isVerified: true,
+  };
+
   return (
     <AppLayout>
       <div className="p-4 md:p-6 space-y-6">
         <header className="flex flex-col items-center text-center space-y-2">
           <Avatar className="w-24 h-24 border-4 border-background ring-2 ring-primary">
-            <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} />
-            <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
+            <AvatarImage src={currentUser.photoURL || undefined} alt={currentUser.displayName || ''} />
+            <AvatarFallback>{currentUser.displayName?.charAt(0) || 'U'}</AvatarFallback>
           </Avatar>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold font-headline">{currentUser.name}</h1>
+            <h1 className="text-2xl font-bold font-headline">{currentUser.displayName}</h1>
             {currentUser.isVerified && <ShieldCheck className="h-6 w-6 text-primary" />}
           </div>
           <p className="text-muted-foreground">@{currentUser.username}</p>
@@ -46,9 +62,12 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
         
-        <div className="flex gap-2">
-          <Button className="flex-1">Follow</Button>
-          <Button variant="outline" className="flex-1">Message</Button>
+        <div className="flex flex-col gap-2">
+          <Button>Edit Profile</Button>
+          <Button variant="outline" onClick={signOut}>
+            <LogOut className="mr-2 h-4 w-4"/>
+            Sign Out
+          </Button>
         </div>
 
         <Tabs defaultValue="posts" className="w-full">
@@ -77,3 +96,5 @@ export default function ProfilePage() {
     </AppLayout>
   );
 }
+
+export default withAuth(ProfilePage);

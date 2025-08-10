@@ -1,20 +1,28 @@
+import { Timestamp } from 'firebase/firestore';
+
 export type HabitCategory = 'Health' | 'Fitness' | 'Learning' | 'Productivity';
 
 export const habitCategories: HabitCategory[] = ['Health', 'Fitness', 'Learning', 'Productivity'];
 
 export type HabitCompletion = {
   completed: boolean;
-  proofUrl?: string; // data URI for now, later a Firebase Storage URL
+  proofUrl?: string;
+  completedAt: Timestamp;
 };
 
 export type Habit = {
-  id: string;
+  userId: string;
   name: string;
   category: HabitCategory;
   streak: number;
   completions: Record<string, HabitCompletion>; // date string 'YYYY-MM-DD' -> HabitCompletion
   reminderTime?: string; // e.g., "HH:mm"
+  createdAt: Timestamp;
 };
+
+export interface HabitWithId extends Habit {
+  id: string;
+}
 
 export type User = {
   id: string;

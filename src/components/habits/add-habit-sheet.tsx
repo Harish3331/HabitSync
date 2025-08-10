@@ -31,7 +31,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useHabits } from '@/context/habit-provider';
-import { habitCategories, type HabitCategory } from '@/lib/types';
+import { habitCategories } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 
 interface AddHabitSheetProps {
@@ -59,14 +59,22 @@ export function AddHabitSheet({ open, onOpenChange }: AddHabitSheetProps) {
     },
   });
 
-  const onSubmit = (values: z.infer<typeof formSchema>) => {
-    addHabit(values.name, values.category, values.reminderTime);
-    toast({
-      title: 'Habit Added!',
-      description: `"${values.name}" has been added to your list.`,
-    });
-    form.reset();
-    onOpenChange(false);
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    try {
+        await addHabit(values.name, values.category, values.reminderTime);
+        toast({
+            title: 'Habit Added!',
+            description: `"${values.name}" has been added to your list.`,
+        });
+        form.reset();
+        onOpenChange(false);
+    } catch (error) {
+        toast({
+            variant: 'destructive',
+            title: 'Uh oh! Something went wrong.',
+            description: 'There was a problem adding your habit. Please try again.',
+        });
+    }
   };
 
   return (

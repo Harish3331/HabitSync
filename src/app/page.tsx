@@ -9,8 +9,9 @@ import { AddHabitSheet } from '@/components/habits/add-habit-sheet';
 import { HabitList } from '@/components/habits/habit-list';
 import { DailyProgress } from '@/components/habits/daily-progress';
 import { HabitProvider } from '@/context/habit-provider';
+import withAuth from '@/components/auth/with-auth';
 
-export default function HomePage() {
+function HomePage() {
   const [isSheetOpen, setSheetOpen] = React.useState(false);
   const [currentDate, setCurrentDate] = React.useState('');
 
@@ -51,3 +52,5 @@ export default function HomePage() {
     </HabitProvider>
   );
 }
+
+export default withAuth(HomePage);

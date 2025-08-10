@@ -3,14 +3,25 @@
 import * as React from 'react';
 import { useHabits } from '@/context/habit-provider';
 import { HabitItem } from './habit-item';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export function HabitList() {
-  const { getHabitsForDate, habits } = useHabits();
+  const { getHabitsForDate, habits, loading } = useHabits();
   const [todayHabits, setTodayHabits] = React.useState(() => getHabitsForDate(new Date()));
 
   React.useEffect(() => {
     setTodayHabits(getHabitsForDate(new Date()));
   }, [habits, getHabitsForDate]);
+
+  if (loading) {
+     return (
+      <div className="space-y-3">
+        <Skeleton className="h-20 w-full rounded-lg" />
+        <Skeleton className="h-20 w-full rounded-lg" />
+        <Skeleton className="h-20 w-full rounded-lg" />
+      </div>
+    );
+  }
 
   if (todayHabits.length === 0) {
     return (

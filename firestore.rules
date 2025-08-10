@@ -1,0 +1,22 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Users can only read and write to their own habits.
+    match /habits/{habitId} {
+      allow read, create, update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+    }
+
+    // A more specific rule for habit completion to prevent rewriting history
+    match /habits/{habitId} {
+        allow update: if request.auth != null && 
+                      request.auth.uid == request.resource.data.userId &&
+                      // Prevent changing the userId
+                      request.resource.data.userId == resource.data.userId &&
+                      // Prevent changing immutable fields like createdAt
+                      request.resource.data.createdAt == resource.data.createdAt;
+                      // More complex logic can be added here to protect streaks etc.
+    }
+  }
+}

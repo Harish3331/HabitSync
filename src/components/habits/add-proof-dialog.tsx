@@ -11,18 +11,22 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import type { Habit } from '@/lib/types';
+import type { HabitWithId } from '@/lib/types';
 import { useHabits } from '@/context/habit-provider';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Camera, Check, RefreshCw } from 'lucide-react';
+import { storage, db } from '@/lib/firebase';
+import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+import { useAuth } from '@/hooks/use-auth';
 
 interface AddProofDialogProps {
-  habit: Habit;
+  habit: HabitWithId;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function AddProofDialog({ habit, open, onOpenChange }: AddProofDialogProps) {
+  const { user } = useAuth();
   const { toast } = useToast();
   const { toggleHabitCompletion } = useHabits();
   
@@ -54,7 +58,6 @@ export function AddProofDialog({ habit, open, onOpenChange }: AddProofDialogProp
     }
     getCameraPermission();
     
-    // Cleanup stream on component unmount or dialog close
     return () => {
       if (videoRef.current && videoRef.current.srcObject) {
         const stream = videoRef.current.srcObject as MediaStream;
@@ -72,34 +75,49 @@ export function AddProofDialog({ habit, open, onOpenChange }: AddProofDialogProp
       const context = canvas.getContext('2d');
       if (context) {
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const dataUri = canvas.toDataURL('image/png');
+        const dataUri = canvas.toDataURL('image/jpeg', 0.9);
         setCapturedImage(dataUri);
       }
     }
   };
 
-  const handleSubmit = () => {
-    if (!capturedImage) return;
+  const handleSubmit = async () => {
+    if (!capturedImage || !user) return;
     
     setIsSubmitting(true);
-    const wasNewlyCompleted = toggleHabitCompletion(habit.id, new Date(), capturedImage);
-    
-    if (wasNewlyCompleted) {
-      toast({
-        title: "Habit Completed!",
-        description: `You earned 10 points for completing "${habit.name}".`,
-      });
-    } else {
-       toast({
-        variant: "destructive",
-        title: "Already Completed!",
-        description: `You have already completed this habit today.`,
-      });
-    }
+    try {
+      // 1. Upload image to Firebase Storage
+      const filePath = `proof/${user.uid}/${habit.id}/${Date.now()}.jpg`;
+      const storageRef = ref(storage, filePath);
+      const uploadResult = await uploadString(storageRef, capturedImage, 'data_url');
+      const proofUrl = await getDownloadURL(uploadResult.ref);
 
-    setIsSubmitting(false);
-    setCapturedImage(null);
-    onOpenChange(false);
+      // 2. Update habit completion in Firestore
+      const wasNewlyCompleted = await toggleHabitCompletion(habit.id, new Date(), proofUrl);
+      
+      if (wasNewlyCompleted) {
+        toast({
+          title: "Habit Completed!",
+          description: `You earned points for completing "${habit.name}".`,
+        });
+      } else {
+         toast({
+          variant: "destructive",
+          title: "Already Completed!",
+          description: `You have already completed this habit today.`,
+        });
+      }
+    } catch (error) {
+        console.error("Error submitting proof:", error);
+        toast({
+            variant: "destructive",
+            title: "Upload Failed",
+            description: "There was a problem submitting your proof. Please try again."
+        });
+    } finally {
+        setIsSubmitting(false);
+        handleClose();
+    }
   };
   
   const handleClose = () => {
@@ -108,7 +126,7 @@ export function AddProofDialog({ habit, open, onOpenChange }: AddProofDialogProp
         stream.getTracks().forEach(track => track.stop());
       }
       setCapturedImage(null);
-      setHasCameraPermission(null);
+      setHasCameraPermission(null); // Reset permission to re-check next time
       onOpenChange(false);
   }
 
@@ -144,7 +162,7 @@ export function AddProofDialog({ habit, open, onOpenChange }: AddProofDialogProp
             <canvas ref={canvasRef} className="hidden" />
         </div>
 
-        <DialogFooter className="gap-2">
+        <DialogFooter className="gap-2 sm:justify-between">
             {!capturedImage ? (
                 <Button onClick={handleCapture} disabled={!hasCameraPermission} className="w-full">
                     <Camera className="mr-2 h-4 w-4" />
@@ -156,7 +174,7 @@ export function AddProofDialog({ habit, open, onOpenChange }: AddProofDialogProp
                        <RefreshCw className="mr-2 h-4 w-4" />
                        Retake
                     </Button>
-                    <Button onClick={handleSubmit} disabled={isSubmitting} className="w-full">
+                    <Button onClick={handleSubmit} disabled={isSubmitting} className="flex-1">
                        <Check className="mr-2 h-4 w-4" />
                        {isSubmitting ? 'Submitting...' : 'Submit Proof'}
                     </Button>
