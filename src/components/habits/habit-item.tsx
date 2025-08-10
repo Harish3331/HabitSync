@@ -21,13 +21,17 @@ const categoryIcons: Record<HabitCategory, React.ElementType> = {
 };
 
 export function HabitItem({ habit }: HabitItemProps) {
-  const { toggleHabitCompletion } = useHabits();
+  const { toggleHabitCompletion, habits } = useHabits();
   const { toast } = useToast();
-  const isCompleted = habit.completedToday || false;
+
+  // Find the latest state of the habit from context
+  const currentHabit = habits.find(h => h.id === habit.id) || habit;
+  const isCompleted = currentHabit.completedToday || false;
 
   const handleToggle = () => {
     const wasCompleted = isCompleted;
     toggleHabitCompletion(habit.id, new Date());
+    // Only show toast if the habit is newly completed
     if (!wasCompleted) {
       toast({
         title: "Habit Completed!",
@@ -41,16 +45,16 @@ export function HabitItem({ habit }: HabitItemProps) {
   return (
     <div
       className={cn(
-        'flex items-center gap-4 p-3 rounded-lg bg-card border transition-all',
-        isCompleted ? 'bg-primary/10 border-primary/20' : ''
+        'flex items-center gap-4 p-3 rounded-lg bg-card border transition-all shadow-sm hover:shadow-md',
+        isCompleted ? 'bg-primary/10 border-primary/20' : 'hover:bg-card/95'
       )}
     >
       <Button
         variant="outline"
         size="icon"
         className={cn(
-          'w-12 h-12 rounded-full shrink-0 transition-all duration-300 ease-in-out',
-          isCompleted ? 'bg-primary text-primary-foreground border-primary' : 'bg-background'
+          'w-12 h-12 rounded-full shrink-0 transition-all duration-300 ease-in-out shadow-inner',
+          isCompleted ? 'bg-primary text-primary-foreground border-primary hover:bg-primary/90' : 'bg-background'
         )}
         onClick={handleToggle}
       >
@@ -60,7 +64,7 @@ export function HabitItem({ habit }: HabitItemProps) {
         <p className="font-semibold truncate text-foreground">{habit.name}</p>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <TrendingUp className="h-4 w-4 text-accent" />
-          <span>{habit.streak} day streak</span>
+          <span>{currentHabit.streak} day streak</span>
         </div>
       </div>
     </div>
