@@ -1,0 +1,78 @@
+'use client';
+
+import Image from 'next/image';
+import { AppLayout } from '@/components/layout/app-layout';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { mockUsers, mockPosts } from '@/lib/mock-data';
+import { CheckBadgeIcon } from '@heroicons/react/24/solid';
+
+const currentUser = mockUsers['user1'];
+
+export default function ProfilePage() {
+  return (
+    <AppLayout>
+      <div className="p-4 md:p-6">
+        <header className="flex flex-col items-center text-center">
+          <Avatar className="w-24 h-24 mb-4 border-4 border-background ring-2 ring-primary">
+            <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} />
+            <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
+          </Avatar>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold font-headline">{currentUser.name}</h1>
+            {currentUser.isVerified && <CheckBadgeIcon className="h-6 w-6 text-primary" />}
+          </div>
+          <p className="text-muted-foreground">@{currentUser.username}</p>
+          <p className="mt-2 max-w-md">{currentUser.bio}</p>
+        </header>
+
+        <Card className="my-6">
+          <CardContent className="p-4 flex justify-around text-center">
+            <div>
+              <p className="text-xl font-bold">{mockPosts.length}</p>
+              <p className="text-sm text-muted-foreground">Posts</p>
+            </div>
+            <div>
+              <p className="text-xl font-bold">{currentUser.followers}</p>
+              <p className="text-sm text-muted-foreground">Followers</p>
+            </div>
+            <div>
+              <p className="text-xl font-bold">{currentUser.following}</p>
+              <p className="text-sm text-muted-foreground">Following</p>
+            </div>
+          </CardContent>
+        </Card>
+        
+        <div className="flex gap-2 mb-6">
+          <Button className="flex-1">Follow</Button>
+          <Button variant="outline" className="flex-1">Message</Button>
+        </div>
+
+        <Tabs defaultValue="posts" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="posts">Posts</TabsTrigger>
+            <TabsTrigger value="achievements">Achievements</TabsTrigger>
+          </TabsList>
+          <TabsContent value="posts">
+            <div className="grid grid-cols-3 gap-1 mt-4">
+              {mockPosts.map(post => (
+                post.imageUrl && (
+                  <div key={post.id} className="relative aspect-square">
+                    <Image src={post.imageUrl} alt="Post image" fill className="object-cover rounded-md" data-ai-hint={post['data-ai-hint']}/>
+                  </div>
+                )
+              ))}
+            </div>
+          </TabsContent>
+          <TabsContent value="achievements">
+             <div className="text-center py-10">
+              <p className="text-muted-foreground">Achievements coming soon!</p>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </AppLayout>
+  );
+}

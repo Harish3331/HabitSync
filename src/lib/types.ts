@@ -1,0 +1,33 @@
+export type HabitCategory = 'Health' | 'Fitness' | 'Learning' | 'Productivity';
+
+export const habitCategories: HabitCategory[] = ['Health', 'Fitness', 'Learning', 'Productivity'];
+
+export type Habit = {
+  id: string;
+  name: string;
+  category: HabitCategory;
+  streak: number;
+  completions: Record<string, boolean>; // date string 'YYYY-MM-DD' -> boolean
+};
+
+export type User = {
+  id: string;
+  username: string;
+  name: string;
+  avatarUrl: string;
+  bio: string;
+  followers: number;
+  following: number;
+  isVerified?: boolean;
+};
+
+export type Post = {
+  id: string;
+  user: User;
+  content: string;
+  imageUrl?: string;
+  likes: number;
+  comments: number;
+  timestamp: string;
+  isLiked: boolean;
+};
