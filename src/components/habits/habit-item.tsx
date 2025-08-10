@@ -23,17 +23,12 @@ const categoryIcons: Record<HabitCategory, React.ElementType> = {
 export function HabitItem({ habit }: HabitItemProps) {
   const { toggleHabitCompletion } = useHabits();
   const { toast } = useToast();
-  const [isCompleted, setIsCompleted] = React.useState(habit.completedToday || false);
-
-  React.useEffect(() => {
-    setIsCompleted(habit.completedToday || false);
-  }, [habit.completedToday]);
+  const isCompleted = habit.completedToday || false;
 
   const handleToggle = () => {
+    const wasCompleted = isCompleted;
     toggleHabitCompletion(habit.id, new Date());
-    const newCompletionState = !isCompleted;
-    setIsCompleted(newCompletionState);
-    if(newCompletionState) {
+    if (!wasCompleted) {
       toast({
         title: "Habit Completed!",
         description: `You earned 10 points for completing "${habit.name}".`,
