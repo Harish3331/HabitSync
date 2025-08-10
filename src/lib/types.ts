@@ -2,12 +2,17 @@ export type HabitCategory = 'Health' | 'Fitness' | 'Learning' | 'Productivity';
 
 export const habitCategories: HabitCategory[] = ['Health', 'Fitness', 'Learning', 'Productivity'];
 
+export type HabitCompletion = {
+  completed: boolean;
+  proofUrl?: string; // data URI for now, later a Firebase Storage URL
+};
+
 export type Habit = {
   id: string;
   name: string;
   category: HabitCategory;
   streak: number;
-  completions: Record<string, boolean>; // date string 'YYYY-MM-DD' -> boolean
+  completions: Record<string, HabitCompletion>; // date string 'YYYY-MM-DD' -> HabitCompletion
   reminderTime?: string; // e.g., "HH:mm"
 };
 

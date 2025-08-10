@@ -80,8 +80,8 @@ export const initialHabits: Habit[] = [
     streak: 12,
     reminderTime: '07:00',
     completions: {
-      [format(yesterday, 'yyyy-MM-dd')]: true,
-      [format(twoDaysAgo, 'yyyy-MM-dd')]: true,
+      [format(yesterday, 'yyyy-MM-dd')]: { completed: true, proofUrl: 'https://placehold.co/600x400.png' },
+      [format(twoDaysAgo, 'yyyy-MM-dd')]: { completed: true, proofUrl: 'https://placehold.co/600x400.png' },
     }
   },
   {
@@ -90,7 +90,7 @@ export const initialHabits: Habit[] = [
     category: 'Learning',
     streak: 5,
     completions: {
-      [format(yesterday, 'yyyy-MM-dd')]: true,
+      [format(yesterday, 'yyyy-MM-dd')]: { completed: true },
     }
   },
   {
@@ -100,8 +100,8 @@ export const initialHabits: Habit[] = [
     streak: 33,
     reminderTime: '21:00',
     completions: {
-      [format(yesterday, 'yyyy-MM-dd')]: true,
-      [format(twoDaysAgo, 'yyyy-MM-dd')]: true,
+      [format(yesterday, 'yyyy-MM-dd')]: { completed: true },
+      [format(twoDaysAgo, 'yyyy-MM-dd')]: { completed: true },
     }
   },
   {

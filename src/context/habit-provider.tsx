@@ -2,15 +2,15 @@
 
 import * as React from 'react';
 import { useLocalStorage } from '@/hooks/use-local-storage';
-import type { Habit, HabitCategory } from '@/lib/types';
+import type { Habit, HabitCategory, HabitCompletion } from '@/lib/types';
 import { initialHabits } from '@/lib/mock-data';
 import { format } from 'date-fns';
 
 interface HabitContextType {
   habits: Habit[];
   addHabit: (name: string, category: HabitCategory, reminderTime?: string) => void;
-  toggleHabitCompletion: (habitId: string, date: Date) => boolean;
-  getHabitsForDate: (date: Date) => Array<Habit & { completedToday: boolean }>;
+  toggleHabitCompletion: (habitId: string, date: Date, proofUrl?: string) => boolean;
+  getHabitsForDate: (date: Date) => Array<Habit & { completionStatus: HabitCompletion | undefined }>;
   getCompletedCountForDate: (date: Date) => number;
 }
 
@@ -31,19 +31,19 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
     setHabits(prev => [...prev, newHabit]);
   };
   
-  const getHabitsForDate = (date: Date): Array<Habit & { completedToday: boolean }> => {
+  const getHabitsForDate = (date: Date): Array<Habit & { completionStatus: HabitCompletion | undefined }> => {
+    const dateKey = format(date, 'yyyy-MM-dd');
     return habits.map(habit => {
-      const dateKey = format(date, 'yyyy-MM-dd');
-      return { ...habit, completedToday: !!habit.completions[dateKey] };
+      return { ...habit, completionStatus: habit.completions[dateKey] };
     });
   };
 
   const getCompletedCountForDate = (date: Date) => {
     const dateKey = format(date, 'yyyy-MM-dd');
-    return habits.filter(habit => habit.completions[dateKey]).length;
+    return habits.filter(habit => habit.completions[dateKey]?.completed).length;
   }
 
-  const toggleHabitCompletion = (habitId: string, date: Date): boolean => {
+  const toggleHabitCompletion = (habitId: string, date: Date, proofUrl?: string): boolean => {
     const dateKey = format(date, 'yyyy-MM-dd');
     let wasCompleted = false;
 
@@ -53,16 +53,13 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
           const newCompletions = { ...habit.completions };
           let newStreak = habit.streak;
 
-          wasCompleted = !!newCompletions[dateKey];
+          wasCompleted = !!newCompletions[dateKey]?.completed;
 
           if (wasCompleted) {
-             // It's already completed, so we don't change anything, but we signal it.
             return habit;
           }
 
-          // If it wasn't completed, mark it as done.
-          newCompletions[dateKey] = true;
-          // Naive streak update.
+          newCompletions[dateKey] = { completed: true, proofUrl };
           newStreak += 1;
           
           return { ...habit, completions: newCompletions, streak: newStreak };
@@ -70,7 +67,6 @@ export function HabitProvider({ children }: { children: React.ReactNode }) {
         return habit;
       })
     );
-    // Return true if the habit was newly completed, false if it was already done.
     return !wasCompleted;
   };
 
