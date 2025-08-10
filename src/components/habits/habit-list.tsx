@@ -5,8 +5,10 @@ import { useHabits } from '@/context/habit-provider';
 import { HabitItem } from './habit-item';
 
 export function HabitList() {
-  const { getHabitsForDate, habits } = useHabits();
+  const { getHabitsForDate } = useHabits();
   const [todayHabits, setTodayHabits] = React.useState(() => getHabitsForDate(new Date()));
+
+  const { habits } = useHabits(); // Re-subscribe to habit changes
 
   React.useEffect(() => {
     setTodayHabits(getHabitsForDate(new Date()));

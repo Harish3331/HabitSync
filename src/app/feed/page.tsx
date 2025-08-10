@@ -14,8 +14,8 @@ export default function FeedPage() {
   
   return (
     <AppLayout>
-      <div className="p-4 md:p-6">
-        <header className="flex items-center justify-between mb-4">
+      <div className="p-4 md:p-6 space-y-6">
+        <header className="flex items-center justify-between">
           <h1 className="text-3xl font-bold font-headline text-foreground">
             Feed
           </h1>
@@ -46,11 +46,11 @@ export default function FeedPage() {
           
         <Button
             size="icon"
-            className="fixed bottom-24 right-1/2 translate-x-[calc(100%_+_1rem)] md:translate-x-[calc(224px)] z-10 w-14 h-14 rounded-full shadow-lg bg-accent hover:bg-accent/90 text-accent-foreground"
+            className="floating-action-button"
             onClick={() => setSheetOpen(true)}
+            aria-label="Create new post"
           >
             <Plus className="h-6 w-6" />
-            <span className="sr-only">Create a new post</span>
           </Button>
 
       </div>

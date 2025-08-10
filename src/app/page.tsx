@@ -12,21 +12,26 @@ import { HabitProvider } from '@/context/habit-provider';
 
 export default function HomePage() {
   const [isSheetOpen, setSheetOpen] = React.useState(false);
+  const [currentDate, setCurrentDate] = React.useState('');
+
+  React.useEffect(() => {
+    setCurrentDate(new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric' }));
+  }, []);
 
   return (
     <HabitProvider>
       <AppLayout>
-        <div className="p-4 md:p-6">
-          <header className="flex items-center justify-between mb-6">
+        <div className="p-4 md:p-6 space-y-8">
+          <header className="flex items-center justify-between">
             <h1 className="text-3xl font-bold font-headline text-foreground">
               HabitSync
             </h1>
-            <p className="text-lg text-muted-foreground">{new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}</p>
+            <p className="text-lg text-muted-foreground">{currentDate}</p>
           </header>
 
           <DailyProgress />
           
-          <div className="mt-8">
+          <div>
             <h2 className="text-xl font-bold font-headline mb-4">Today's Habits</h2>
             <HabitList />
           </div>
@@ -35,11 +40,11 @@ export default function HomePage() {
           
           <Button
             size="icon"
-            className="fixed bottom-24 right-1/2 translate-x-[calc(100%_+_1rem)] md:translate-x-[calc(224px)] z-10 w-14 h-14 rounded-full shadow-lg bg-accent hover:bg-accent/90 text-accent-foreground"
+            className="floating-action-button"
             onClick={() => setSheetOpen(true)}
+            aria-label="Add new habit"
           >
             <Plus className="h-6 w-6" />
-            <span className="sr-only">Add new habit</span>
           </Button>
         </div>
       </AppLayout>
