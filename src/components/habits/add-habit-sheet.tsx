@@ -44,6 +44,7 @@ const formSchema = z.object({
   category: z.enum(habitCategories, {
     required_error: 'Please select a category.',
   }),
+  reminderTime: z.string().optional(),
 });
 
 export function AddHabitSheet({ open, onOpenChange }: AddHabitSheetProps) {
@@ -54,11 +55,12 @@ export function AddHabitSheet({ open, onOpenChange }: AddHabitSheetProps) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
+      reminderTime: '',
     },
   });
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
-    addHabit(values.name, values.category);
+    addHabit(values.name, values.category, values.reminderTime);
     toast({
       title: 'Habit Added!',
       description: `"${values.name}" has been added to your list.`,
@@ -109,6 +111,19 @@ export function AddHabitSheet({ open, onOpenChange }: AddHabitSheetProps) {
                       ))}
                     </SelectContent>
                   </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="reminderTime"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Reminder Time (Optional)</FormLabel>
+                  <FormControl>
+                    <Input type="time" {...field} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}

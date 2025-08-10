@@ -8,6 +8,7 @@ export type Habit = {
   category: HabitCategory;
   streak: number;
   completions: Record<string, boolean>; // date string 'YYYY-MM-DD' -> boolean
+  reminderTime?: string; // e.g., "HH:mm"
 };
 
 export type User = {

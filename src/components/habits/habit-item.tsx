@@ -1,9 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { Check, TrendingUp, HeartPulse, Bike, BookOpen, Briefcase } from 'lucide-react';
+import { Check, TrendingUp, HeartPulse, Bike, BookOpen, Briefcase, Bell } from 'lucide-react';
 
-import type { Habit, HabitCategory } from '@/lib/types';
+import type { Habit } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useHabits } from '@/context/habit-provider';
 import { Button } from '@/components/ui/button';
@@ -13,7 +13,7 @@ interface HabitItemProps {
   habit: Habit & { completedToday?: boolean };
 }
 
-const categoryIcons: Record<HabitCategory, React.ElementType> = {
+const categoryIcons = {
   Health: HeartPulse,
   Fitness: Bike,
   Learning: BookOpen,
@@ -24,17 +24,21 @@ export function HabitItem({ habit }: HabitItemProps) {
   const { toggleHabitCompletion } = useHabits();
   const { toast } = useToast();
   
-  // Directly use the completion status passed in props, which comes from the context
   const isCompleted = habit.completedToday || false;
 
   const handleToggle = () => {
-    const wasCompleted = isCompleted;
-    toggleHabitCompletion(habit.id, new Date());
-    // Only show toast if the habit is newly completed
-    if (!wasCompleted) {
+    const wasNewlyCompleted = toggleHabitCompletion(habit.id, new Date());
+    
+    if (wasNewlyCompleted) {
       toast({
         title: "Habit Completed!",
         description: `You earned 10 points for completing "${habit.name}".`,
+      });
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Already Completed!",
+        description: `You have already completed this habit today.`,
       });
     }
   };
@@ -66,9 +70,17 @@ export function HabitItem({ habit }: HabitItemProps) {
       </Button>
       <div className="flex-grow overflow-hidden">
         <p className="font-semibold truncate text-foreground">{habit.name}</p>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <TrendingUp className="h-4 w-4 text-accent" />
-          <span>{habit.streak} day streak</span>
+        <div className="flex items-center gap-4 text-sm text-muted-foreground">
+          <div className="flex items-center gap-1.5">
+            <TrendingUp className="h-4 w-4 text-accent" />
+            <span>{habit.streak} day streak</span>
+          </div>
+          {habit.reminderTime && (
+            <div className="flex items-center gap-1.5">
+              <Bell className="h-4 w-4" />
+              <span>{habit.reminderTime}</span>
+            </div>
+          )}
         </div>
       </div>
     </div>

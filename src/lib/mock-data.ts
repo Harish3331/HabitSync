@@ -78,6 +78,7 @@ export const initialHabits: Habit[] = [
     name: 'Morning Run (5km)',
     category: 'Fitness',
     streak: 12,
+    reminderTime: '07:00',
     completions: {
       [format(yesterday, 'yyyy-MM-dd')]: true,
       [format(twoDaysAgo, 'yyyy-MM-dd')]: true,
@@ -97,6 +98,7 @@ export const initialHabits: Habit[] = [
     name: 'Meditate for 10 minutes',
     category: 'Health',
     streak: 33,
+    reminderTime: '21:00',
     completions: {
       [format(yesterday, 'yyyy-MM-dd')]: true,
       [format(twoDaysAgo, 'yyyy-MM-dd')]: true,
