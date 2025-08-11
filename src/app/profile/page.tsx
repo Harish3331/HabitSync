@@ -7,38 +7,27 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { mockPosts } from '@/lib/mock-data';
+import { mockPosts, mockUsers } from '@/lib/mock-data';
 import { ShieldCheck, LogOut } from 'lucide-react';
-import withAuth from '@/components/auth/with-auth';
-import { useAuth } from '@/hooks/use-auth';
 
 function ProfilePage() {
-  const { user, signOut } = useAuth();
+  // Since auth is removed, we'll use a mock user for display purposes.
+  const currentUser = mockUsers['user1'];
   
-  if (!user) {
+  if (!currentUser) {
     return null; // or a loading spinner
   }
-
-  const currentUser = {
-    ...user,
-    // Mock data for now, will be replaced with Firestore data
-    username: user.email?.split('@')[0] || 'user', 
-    bio: 'Building better habits, one day at a time. 🌱',
-    followers: 1250,
-    following: 300,
-    isVerified: true,
-  };
 
   return (
     <AppLayout>
       <div className="p-4 md:p-6 space-y-6">
         <header className="flex flex-col items-center text-center space-y-2">
           <Avatar className="w-24 h-24 border-4 border-background ring-2 ring-primary">
-            <AvatarImage src={currentUser.photoURL || undefined} alt={currentUser.displayName || ''} />
-            <AvatarFallback>{currentUser.displayName?.charAt(0) || 'U'}</AvatarFallback>
+            <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} />
+            <AvatarFallback>{currentUser.name?.charAt(0) || 'U'}</AvatarFallback>
           </Avatar>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold font-headline">{currentUser.displayName}</h1>
+            <h1 className="text-2xl font-bold font-headline">{currentUser.name}</h1>
             {currentUser.isVerified && <ShieldCheck className="h-6 w-6 text-primary" />}
           </div>
           <p className="text-muted-foreground">@{currentUser.username}</p>
@@ -64,7 +53,7 @@ function ProfilePage() {
         
         <div className="flex flex-col gap-2">
           <Button>Edit Profile</Button>
-          <Button variant="outline" onClick={signOut}>
+          <Button variant="outline">
             <LogOut className="mr-2 h-4 w-4"/>
             Sign Out
           </Button>
@@ -97,4 +86,4 @@ function ProfilePage() {
   );
 }
 
-export default withAuth(ProfilePage);
+export default ProfilePage;

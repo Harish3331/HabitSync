@@ -9,7 +9,6 @@ import { AddHabitSheet } from '@/components/habits/add-habit-sheet';
 import { HabitList } from '@/components/habits/habit-list';
 import { DailyProgress } from '@/components/habits/daily-progress';
 import { HabitProvider } from '@/context/habit-provider';
-import withAuth from '@/components/auth/with-auth';
 
 function HomePage() {
   const [isSheetOpen, setSheetOpen] = React.useState(false);
@@ -53,4 +52,4 @@ function HomePage() {
   );
 }
 
-export default withAuth(HomePage);
+export default HomePage;

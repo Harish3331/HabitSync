@@ -2,7 +2,6 @@ import { AppLayout } from '@/components/layout/app-layout';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import { AISuggestions } from '@/components/discover/ai-suggestions';
-import withAuth from '@/components/auth/with-auth';
 
 function DiscoverPage() {
   return (
@@ -26,4 +25,4 @@ function DiscoverPage() {
   );
 }
 
-export default withAuth(DiscoverPage);
+export default DiscoverPage;

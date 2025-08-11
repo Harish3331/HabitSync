@@ -15,9 +15,8 @@ import type { HabitWithId } from '@/lib/types';
 import { useHabits } from '@/context/habit-provider';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Camera, Check, RefreshCw } from 'lucide-react';
-import { storage, db } from '@/lib/firebase';
+import { storage } from '@/lib/firebase';
 import { ref, uploadString, getDownloadURL } from 'firebase/storage';
-import { useAuth } from '@/hooks/use-auth';
 
 interface AddProofDialogProps {
   habit: HabitWithId;
@@ -26,7 +25,6 @@ interface AddProofDialogProps {
 }
 
 export function AddProofDialog({ habit, open, onOpenChange }: AddProofDialogProps) {
-  const { user } = useAuth();
   const { toast } = useToast();
   const { toggleHabitCompletion } = useHabits();
   
@@ -82,18 +80,14 @@ export function AddProofDialog({ habit, open, onOpenChange }: AddProofDialogProp
   };
 
   const handleSubmit = async () => {
-    if (!capturedImage || !user) return;
+    if (!capturedImage) return;
     
     setIsSubmitting(true);
     try {
-      // 1. Upload image to Firebase Storage
-      const filePath = `proof/${user.uid}/${habit.id}/${Date.now()}.jpg`;
-      const storageRef = ref(storage, filePath);
-      const uploadResult = await uploadString(storageRef, capturedImage, 'data_url');
-      const proofUrl = await getDownloadURL(uploadResult.ref);
-
-      // 2. Update habit completion in Firestore
-      const wasNewlyCompleted = await toggleHabitCompletion(habit.id, new Date(), proofUrl);
+      // Mocking upload and completion logic since auth/backend is removed
+      console.log('Submitting proof...', capturedImage.substring(0, 50) + '...');
+      
+      const wasNewlyCompleted = await toggleHabitCompletion(habit.id, new Date(), 'mock-proof-url');
       
       if (wasNewlyCompleted) {
         toast({

@@ -8,7 +8,6 @@ import { PostCard } from '@/components/feed/post-card';
 import { CreatePostSheet } from '@/components/feed/create-post-sheet';
 import { mockPosts } from '@/lib/mock-data';
 import { Button } from '@/components/ui/button';
-import withAuth from '@/components/auth/with-auth';
 
 function FeedPage() {
   const [isSheetOpen, setSheetOpen] = React.useState(false);
@@ -59,4 +58,4 @@ function FeedPage() {
   );
 }
 
-export default withAuth(FeedPage);
+export default FeedPage;
