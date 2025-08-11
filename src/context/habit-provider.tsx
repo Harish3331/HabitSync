@@ -12,7 +12,7 @@ import {
   Timestamp,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/hooks/use-auth.tsx';
 import type { Habit, HabitCategory, HabitCompletion, HabitWithId } from '@/lib/types';
 import { format } from 'date-fns';
 

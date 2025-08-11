@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { mockPosts } from '@/lib/mock-data';
 import { ShieldCheck, LogOut } from 'lucide-react';
 import withAuth from '@/components/auth/with-auth';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/hooks/use-auth.tsx';
 
 function ProfilePage() {
   const { user, signOut } = useAuth();
