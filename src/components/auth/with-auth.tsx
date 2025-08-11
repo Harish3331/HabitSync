@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/use-auth.tsx';
+import { useAuth } from '@/hooks/use-auth';
 import { Sparkles } from 'lucide-react';
 
 export default function withAuth<P extends object>(Component: React.ComponentType<P>) {
