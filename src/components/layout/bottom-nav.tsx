@@ -23,23 +23,25 @@ export function BottomNav() {
         {navItems.map(({ href, label, icon: Icon }) => {
           const isActive = pathname === href;
           return (
-            <Link key={label} href={href} legacyBehavior>
-              <a className="flex flex-col items-center justify-center gap-1 text-muted-foreground w-1/4 h-full">
-                <Icon
-                  className={cn(
-                    'h-6 w-6 transition-colors',
-                    isActive ? 'text-primary' : 'text-muted-foreground'
-                  )}
-                />
-                <span
-                  className={cn(
-                    'text-xs font-medium transition-colors',
-                     isActive ? 'text-primary' : 'text-muted-foreground'
-                  )}
-                >
-                  {label}
-                </span>
-              </a>
+            <Link
+              key={label}
+              href={href}
+              className="flex flex-col items-center justify-center gap-1 text-muted-foreground w-1/4 h-full"
+            >
+              <Icon
+                className={cn(
+                  'h-6 w-6 transition-colors',
+                  isActive ? 'text-primary' : 'text-muted-foreground'
+                )}
+              />
+              <span
+                className={cn(
+                  'text-xs font-medium transition-colors',
+                   isActive ? 'text-primary' : 'text-muted-foreground'
+                )}
+              >
+                {label}
+              </span>
             </Link>
           );
         })}
